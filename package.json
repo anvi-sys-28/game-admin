@@ -1,0 +1,17 @@
+{
+  "name": "whisper-world-admin",
+  "version": "1.0.0",
+  "description": "Admin Control Hub for Whisper World - Espionage RPG & E2EE Courier",
+  "main": "index.html",
+  "scripts": {
+    "dev": "serve . -l 3000",
+    "start": "serve . -l 3000",
+    "build": "echo 'Static build ready'"
+  },
+  "keywords": ["whisper-world", "admin", "dashboard", "e2ee", "godot"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
+}

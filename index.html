@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Whisper World - Admin Control Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Top Navigation Header -->
+        <header>
+            <div class="logo-area">
+                <div class="logo-badge">W</div>
+                <div class="logo-title">
+                    <h1>WHISPER WORLD</h1>
+                    <p>Espionage RPG & Zero-Knowledge E2EE Server Admin Hub</p>
+                </div>
+            </div>
+            <div class="server-badges">
+                <span class="pill online" id="connectionBadge">CONNECTING...</span>
+                <span class="pill backend-config" onclick="openBackendConfigModal()" title="Click to change target backend API">
+                    ⚙ API: <span id="domainBadge">https://game-production-a62372b9.up.railway.app</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Players</div>
+                <div class="stat-val val-cyan" id="statAccounts">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Online In-Game</div>
+                <div class="stat-val val-green" id="statOnline">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pending Envelopes</div>
+                <div class="stat-val val-gold" id="statMessages">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Live OTA Patch</div>
+                <div class="stat-val val-purple" id="statOtaVersion">v1.0.1</div>
+            </div>
+        </div>
+
+        <!-- 2 Column Layout -->
+        <div class="grid-2col">
+            <!-- Left Column: Actions & Over-The-Air -->
+            <div>
+                <!-- Create Player Account -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2><span>⚡</span> Create Player Account</h2>
+                        <button type="button" class="btn btn-secondary" onclick="randomizeCredentials()" style="padding: 5px 12px; font-size: 12px;">🎲 Randomize</button>
+                    </div>
+
+                    <form id="createAccountForm" onsubmit="handleCreateAccount(event)">
+                        <div class="form-group">
+                            <label>Player ID (Numeric or Codename)</label>
+                            <input type="text" id="playerIdInput" class="form-control" placeholder="e.g. 54321" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password / Access PIN</label>
+                            <input type="text" id="passwordInput" class="form-control" placeholder="e.g. 98765" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Display Name</label>
+                            <input type="text" id="displayNameInput" class="form-control" placeholder="e.g. Agent Phoenix">
+                        </div>
+
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="autoFriendCheckbox" checked>
+                            <span>Auto-Friend all players (Instant In-Game Messaging)</span>
+                        </label>
+
+                        <div style="margin-top: 16px;">
+                            <button type="submit" class="btn btn-primary" id="btnSubmit" style="width: 100%;">
+                                <span>+</span> Create Player Account
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Account Created Card -->
+                    <div id="createdCard" class="created-card">
+                        <h3>✓ Account Successfully Created!</h3>
+                        <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 10px;">Send these credentials to the player so they can enter the game:</p>
+                        <div class="cred-box">
+                            <div class="cred-row"><span class="cred-key">Player ID:</span> <span class="cred-val" id="cardPid">--</span></div>
+                            <div class="cred-row"><span class="cred-key">Password:</span> <span class="cred-val" id="cardPwd">--</span></div>
+                            <div class="cred-row"><span class="cred-key">Display Name:</span> <span class="cred-val" id="cardName">--</span></div>
+                            <div class="cred-row"><span class="cred-key">Server:</span> <span class="cred-val">Railway Cloud</span></div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="copyCreatedCredentials()" style="width: 100%;">
+                            📋 Copy Message for WhatsApp / SMS
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Dispatch Notification Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2><span>📡</span> Live In-Game Broadcast</h2>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 14px;">Send a live notification speech bubble directly to players currently connected in town.</p>
+                    <div class="form-group">
+                        <label>Target Player</label>
+                        <select id="notifyTargetSelect" class="form-control">
+                            <option value="ALL">📢 All Connected Players</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Broadcast Message</label>
+                        <input type="text" id="notifyTextInput" class="form-control" placeholder="e.g. Secret rendezvous at Sunflower Farm!">
+                    </div>
+                    <button class="btn btn-secondary" onclick="sendBroadcastNotification()" style="width: 100%;">
+                        🚀 Send Speech Bubble Alert
+                    </button>
+                </div>
+
+                <!-- OTA Hot Updates Manager Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2><span>🚀</span> Over-The-Air (OTA) Updates</h2>
+                        <span class="pill online" id="otaStatusBadge">v1.0.1 ACTIVE</span>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 14px;">
+                        Hot-patch Godot gameplay, scenes, and scripts without reinstalling the 87 MB APK.
+                    </p>
+                    <div style="background: rgba(0,240,255,0.05); border: 1px dashed rgba(0,240,255,0.3); border-radius: 8px; padding: 12px; margin-bottom: 14px; font-size: 13px;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <span style="color:var(--text-dim);">Published Patch:</span>
+                            <span style="color:var(--accent-cyan); font-weight:bold;" id="otaVersionDisplay">v1.0.1</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <span style="color:var(--text-dim);">Resource Pack:</span>
+                            <span style="color:var(--text-main); font-family:'JetBrains Mono';" id="otaFileDisplay">patch_v1.0.1.pck (525 KB)</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between;">
+                            <span style="color:var(--text-dim);">Changelog:</span>
+                            <span style="color:var(--accent-gold);" id="otaChangelogDisplay">Zero-Knowledge house drop & instant auto-decrypt</span>
+                        </div>
+                    </div>
+                    <form id="otaPublishForm" onsubmit="handlePublishOta(event)">
+                        <div class="form-group">
+                            <label>Publish New Patch Version</label>
+                            <input type="text" id="otaVersionInput" class="form-control" placeholder="e.g. 1.0.2" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Patch Filename (.pck)</label>
+                            <input type="text" id="otaFileInput" class="form-control" value="patch_v1.0.1.pck" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Changelog / Release Notes</label>
+                            <input type="text" id="otaChangelogInput" class="form-control" placeholder="e.g. Updated colony maps & spy gadgets">
+                        </div>
+                        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap: wrap;">
+                            <button type="submit" class="btn btn-primary" style="flex:1;">
+                                🚀 Publish Update
+                            </button>
+                            <a id="otaDownloadLink" href="https://game-production-a62372b9.up.railway.app/api/v1/ota/download/patch_v1.0.1.pck" class="btn btn-secondary" download>
+                                📥 Download .pck
+                            </a>
+                            <button type="button" class="btn btn-secondary" onclick="testOtaCheck()">
+                                🔍 Test API
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Registered Accounts List -->
+            <div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2><span>👥</span> Registered Players (<span id="tableCount">0</span>)</h2>
+                        <button class="btn btn-secondary" onclick="fetchAccounts()" style="padding: 5px 12px; font-size: 12px;">🔄 Refresh</button>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Status</th>
+                                    <th>Player ID</th>
+                                    <th>Display Name</th>
+                                    <th>Password</th>
+                                    <th>Pending Envelopes</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accountsTableBody">
+                                <tr>
+                                    <td colspan="6" style="text-align:center; padding: 24px; color: var(--text-dim);">Connecting to Railway server...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Backend Configuration Modal -->
+    <div id="backendModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>⚙ Configure Backend API</h3>
+            <p style="font-size: 13px; color: var(--text-dim); margin-bottom: 16px;">
+                Point this Admin Portal to any active backend server (Railway Cloud or Local Development):
+            </p>
+            <div class="form-group">
+                <label>Backend URL</label>
+                <input type="url" id="backendUrlInput" class="form-control" placeholder="https://game-production-a62372b9.up.railway.app">
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                <button type="button" class="btn btn-secondary" onclick="resetBackendUrl()">Reset to Default</button>
+                <button type="button" class="btn btn-secondary" onclick="closeBackendConfigModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveBackendUrl()">Save & Connect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <span id="toastIcon" style="font-size: 16px;">✓</span>
+        <span id="toastMsg">Notification message</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
